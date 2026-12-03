@@ -1,47 +1,20 @@
 import type { Env } from '../lib/types';
-import type { ProdutoShopee } from '../lib/shopee';
-import { garantePool } from '../lib/pool';
-import { itemVitrine, temDescontoReal, tipoDe } from '../lib/post';
+import { itemVitrine, temDescontoReal } from '../lib/post';
+import { embaralha, estoqueDaCategoria } from '../lib/estoque';
 
 // GET /api/vitrine  (publico)
-// Devolve ate 8 produtos reais de moda das ultimas 24 h (os mesmos que alimentam os posts),
-// com foto, preco e link de afiliado, para a vitrine da landing. Sem dados de ninguem.
+// 8 produtos reais para o carrossel da pagina inicial, 2 de cada uma de 4 categorias.
 export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
-  const headers = {
-    'content-type': 'application/json; charset=utf-8',
-    'cache-control': 'public, max-age=300',
-  };
-  try {
-    const consulta = () =>
-      env.DB.prepare(
-        `SELECT json FROM candidatos WHERE criado_em >= datetime('now', '-24 hours') ORDER BY criado_em DESC, item_id ASC LIMIT 80`
-      ).all<{ json: string }>();
-    let res = await consulta();
-    // Estoque vazio (ex.: o do dia anterior expirou): abastece com produtos novos da Shopee, renovando a vitrine
-    if (res.results.length < 6) {
-      try {
-        await garantePool(env);
-      } catch {
-        // Shopee oscila: segue com o que houver
-      }
-      res = await consulta();
-    }
-    const produtos = res.results.map((r) => JSON.parse(r.json) as ProdutoShopee);
-
-    // Prefere os que tem desconto real (saem com DE/POR); no maximo 2 por tipo de peca para variar
+  const itens = [];
+  for (const slug of ['casa', 'moda-feminina', 'pet', 'eletronicos']) {
+    const produtos = embaralha(await estoqueDaCategoria(env, slug));
     const comDesconto = produtos.filter(temDescontoReal);
-    const base = comDesconto.length >= 6 ? comDesconto : produtos;
-    const porTipo: Record<string, number> = {};
-    const escolhidos: ProdutoShopee[] = [];
-    for (const p of base) {
-      const tipo = tipoDe(p.productName);
-      porTipo[tipo] = (porTipo[tipo] ?? 0) + 1;
-      if (porTipo[tipo] <= 2) escolhidos.push(p);
-      if (escolhidos.length === 8) break;
-    }
-
-    return new Response(JSON.stringify({ itens: escolhidos.map(itemVitrine) }), { headers });
-  } catch {
-    return new Response(JSON.stringify({ itens: [] }), { headers });
+    itens.push(...(comDesconto.length >= 2 ? comDesconto : produtos).slice(0, 2).map(itemVitrine));
   }
+  return new Response(JSON.stringify({ itens }), {
+    headers: {
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': itens.length ? 'public, max-age=300' : 'no-store',
+    },
+  });
 };

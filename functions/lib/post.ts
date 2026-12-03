@@ -205,7 +205,7 @@ export function itemVitrine(p: ProdutoShopee): ItemVitrine {
   };
 }
 
-export function montaTexto(p: ProdutoShopee, tipo: Tipo, semente: number): string {
+export function montaTexto(p: ProdutoShopee, gancho: string): string {
   const varia = p.priceMin !== p.priceMax;
   const desc = p.priceDiscountRate;
   // O "De" so aparece quando a propria Shopee informa um desconto real (nunca inventamos um)
@@ -218,7 +218,7 @@ export function montaTexto(p: ProdutoShopee, tipo: Tipo, semente: number): strin
     ? `🔥 DE ~${reais(original)}~ | ${rotulo} *${reais(valor)}*`
     : `🔥 ${rotulo} *${reais(valor)}*`;
   return [
-    escolheGancho(tipo, semente),
+    gancho,
     '',
     `✅ ${nomeLimpo(p.productName)}`,
     '',

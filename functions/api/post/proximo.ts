@@ -1,9 +1,19 @@
 import type { Env } from '../../lib/types';
 import { autorizado, json } from '../../lib/auth';
 import type { ProdutoShopee } from '../../lib/shopee';
-import { montaTexto, temDescontoReal, tipoDe } from '../../lib/post';
+import { escolheGancho, montaTexto, temDescontoReal, tipoDe } from '../../lib/post';
+import { GANCHOS_CATEGORIA, PESO_NO_GRUPO } from '../../lib/categorias';
+import { embaralha, estoqueDaCategoria } from '../../lib/estoque';
 import { agoraSP, ritmoDoDia } from '../../lib/horario';
-import { garantePool } from '../../lib/pool';
+
+// Ordem sorteada das categorias, respeitando o peso de cada uma
+function ordemSorteada(evitar: string[]): string[] {
+  return Object.entries(PESO_NO_GRUPO)
+    .filter(([slug]) => !evitar.includes(slug))
+    .map(([slug, peso]) => ({ slug, chave: Math.pow(Math.random(), 1 / peso) }))
+    .sort((a, b) => b.chave - a.chave)
+    .map((x) => x.slug);
+}
 
 // POST /api/post/proximo
 // Escolhe o proximo produto de moda feminina (que ainda nao foi postado) e devolve o texto pronto.
@@ -23,59 +33,46 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       return json({ ok: false, motivo: `limite diario de ${teto} posts atingido` }, 200);
     }
 
-    // Abastece o estoque se estiver baixo. Se a Shopee falhar mas ainda houver produtos guardados, segue com eles.
-    let erroAbastecer: Error | null = null;
-    try {
-      await garantePool(env);
-    } catch (err) {
-      erroAbastecer = err instanceof Error ? err : new Error('Erro ao abastecer o estoque');
-    }
-
     const vistosRes = await env.DB.prepare(
       `SELECT item_id FROM posts WHERE criado_em >= datetime('now', '-30 days')`
     ).all<{ item_id: number }>();
     const vistos = new Set<number>(vistosRes.results.map((r) => r.item_id));
 
-    const recentesRes = await env.DB.prepare(`SELECT tipo FROM posts ORDER BY id DESC LIMIT 3`).all<{ tipo: string }>();
+    // "tipo" guarda a categoria do post: as duas ultimas ficam de fora do sorteio para variar
+    const recentesRes = await env.DB.prepare(`SELECT tipo FROM posts ORDER BY id DESC LIMIT 2`).all<{ tipo: string }>();
     const recentes = recentesRes.results.map((r) => r.tipo);
 
-    const estoque = await env.DB.prepare(
-      `SELECT json FROM candidatos WHERE usado = 0 ORDER BY criado_em ASC, item_id ASC LIMIT 120`
-    ).all<{ json: string }>();
-    const produtos = estoque.results
-      .map((r) => JSON.parse(r.json) as ProdutoShopee)
-      .filter((p) => !vistos.has(p.itemId));
-
-    if (produtos.length === 0) {
-      if (erroAbastecer) throw erroAbastecer; // o n8n repete a chamada
-      return json({ ok: false, motivo: 'estoque sem produto novo no momento' }, 200);
+    let escolhido: ProdutoShopee | undefined;
+    let categoria = '';
+    let sobraram = 0;
+    // Se a categoria sorteada estiver sem produto novo, tenta outra (no maximo 3, por causa do tempo da chamada)
+    for (const slug of ordemSorteada(recentes).slice(0, 3)) {
+      const novos = embaralha(await estoqueDaCategoria(env, slug)).filter((p) => !vistos.has(p.itemId));
+      if (novos.length === 0) continue;
+      // Prefere os que tem desconto real informado pela Shopee (o post sai com DE/POR)
+      escolhido = novos.find(temDescontoReal) ?? novos[0];
+      categoria = slug;
+      sobraram = novos.length - 1;
+      break;
     }
+    // Erro 502: o n8n repete a chamada
+    if (!escolhido) return json({ ok: false, error: 'sem produto novo no momento' }, 502);
 
-    // Prefere produtos com desconto real informado pela Shopee (o post sai com DE/POR);
-    // so cai nos sem desconto se o estoque nao tiver mais nenhum com desconto
-    const comDesconto = produtos.filter(temDescontoReal);
-    const candidatos = comDesconto.length > 0 ? comDesconto : produtos;
+    const gancho =
+      categoria === 'moda-feminina'
+        ? escolheGancho(tipoDe(escolhido.productName), escolhido.itemId)
+        : GANCHOS_CATEGORIA[categoria][escolhido.itemId % GANCHOS_CATEGORIA[categoria].length];
+    const texto = montaTexto(escolhido, gancho);
 
-    // Varia o tipo: prefere um tipo que nao foi usado nos 3 ultimos posts
-    const escolhido = candidatos.find((p) => !recentes.includes(tipoDe(p.productName))) ?? candidatos[0];
-    const tipo = tipoDe(escolhido.productName);
-    const texto = montaTexto(escolhido, tipo, escolhido.itemId);
-
-    await env.DB.batch([
-      env.DB.prepare(`UPDATE candidatos SET usado = 1 WHERE item_id = ?`).bind(escolhido.itemId),
-      env.DB.prepare(`INSERT INTO posts (item_id, nome, tipo, preco, status) VALUES (?, ?, ?, ?, 'reservado')`).bind(
-        escolhido.itemId,
-        escolhido.productName.slice(0, 200),
-        tipo,
-        escolhido.price
-      ),
-    ]);
+    await env.DB.prepare(`INSERT INTO posts (item_id, nome, tipo, preco, status) VALUES (?, ?, ?, ?, 'reservado')`)
+      .bind(escolhido.itemId, escolhido.productName.slice(0, 200), categoria, escolhido.price)
+      .run();
 
     return json({
       ok: true,
       itemId: escolhido.itemId,
-      tipo,
-      restantesNoEstoque: produtos.length - 1,
+      tipo: categoria,
+      restantesNoEstoque: sobraram,
       texto,
       imagem: escolhido.imageUrl,
       link: escolhido.offerLink,
