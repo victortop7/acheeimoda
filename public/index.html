@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Achei Moda | Grupo de ofertas de moda feminina</title>
-  <meta name="description" content="Grupo gratuito no WhatsApp com ofertas selecionadas de roupas e acessórios femininos. Só os admins enviam mensagens.">
-  <meta property="og:title" content="Achei Moda | Grupo de ofertas de moda feminina">
-  <meta property="og:description" content="Ofertas de roupas e acessórios escolhidas por nota e vendas. Grupo gratuito, só admins enviam mensagens.">
+  <title>Acheei Ofertas | Grupo de achados no WhatsApp</title>
+  <meta name="description" content="Grupo gratuito no WhatsApp com achados de moda, casa, pet, eletrônicos e impressão 3D. Só os admins enviam mensagens.">
+  <meta property="og:title" content="Acheei Ofertas | Grupo de achados no WhatsApp">
+  <meta property="og:description" content="Achados escolhidos por nota e vendas. Grupo gratuito, só admins enviam mensagens.">
   <meta property="og:type" content="website">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,24 +33,28 @@
 
   <header class="topo">
     <div class="wrap">
-      <a class="marca" href="/" data-brand>Achei Moda</a>
+      <a class="marca" href="/"><img src="/img/icone.png" alt="" width="44" height="44"><span data-brand>Acheei Ofertas</span></a>
       <a class="insta" href="#" data-insta hidden>Instagram</a>
     </div>
+    <nav class="abas" aria-label="Seções">
+      <a href="/" aria-current="page">Grupo no WhatsApp</a>
+      <a href="/ofertas">Ver ofertas</a>
+    </nav>
   </header>
 
   <main>
     <section class="hero-centro">
       <div class="wrap-estreito">
         <h1>
-          <span>Black Friday 2026:</span>
-          <span class="h1-b">receba ofertas de</span>
-          <span class="h1-verde">moda feminina</span>
+          <span>Acheei ofertas:</span>
+          <span class="h1-b">os melhores achados</span>
+          <span class="h1-verde">da Shopee</span>
           <span>direto no seu WhatsApp!</span>
         </h1>
 
         <!-- Botao logo abaixo do titulo: aparece na primeira tela, sem precisar rolar -->
         <a class="btn btn-grande" id="entrar" href="/obrigado">Entrar no grupo agora</a>
-        <p class="urgencia-linha"><strong>Entre agora:</strong> as ofertas da Black Friday saem primeiro no grupo, e quem entra depois não vê os posts que já passaram.</p>
+        <p class="urgencia-linha"><a href="/ofertas">Quer só olhar? Veja as ofertas sem entrar no grupo</a></p>
         <p class="aviso"><strong>Aviso:</strong> <span id="aviso-texto">Grupo gratuito. Só os administradores enviam mensagens e você sai quando quiser.</span></p>
 
         <!-- Prints do grupo (ou video, se houver videoUrl em config.js) -->
@@ -91,7 +95,7 @@
               </li>
               <li>
                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span>Vestidos, conjuntos, bolsas e bijuterias, com opções para presentear</span>
+                <span>Moda, casa, pet, eletrônicos e impressão 3D</span>
               </li>
             </ul>
 
@@ -123,7 +127,7 @@
           <div class="passo">
             <div class="passo-n">1</div>
             <h3>Toque em entrar</h3>
-            <p>Você será levada direto para o convite do grupo no WhatsApp.</p>
+            <p>Você vai direto para o convite do grupo no WhatsApp.</p>
           </div>
           <div class="passo">
             <div class="passo-n">2</div>
@@ -171,7 +175,7 @@
 
     <section class="fecho">
       <div class="wrap">
-        <h2>Pronta para achar o próximo look?</h2>
+        <h2>Pronto para o próximo achado?</h2>
         <a class="btn btn-grande" href="/obrigado" id="entrar-2">Entrar no grupo agora</a>
       </div>
     </section>
@@ -196,8 +200,8 @@
       var site = window.SITE || {};
 
       // Marca, título e Instagram
-      document.querySelectorAll('[data-brand]').forEach(function (el) { el.textContent = site.brand || 'Achei Moda'; });
-      document.title = (site.brand || 'Achei Moda') + ' | Grupo de ofertas de moda feminina';
+      document.querySelectorAll('[data-brand]').forEach(function (el) { el.textContent = site.brand || 'Acheei Ofertas'; });
+      document.title = (site.brand || 'Acheei Ofertas') + ' | Grupo de achados no WhatsApp';
       if (site.instagram) {
         var a = document.querySelector('[data-insta]');
         a.href = 'https://instagram.com/' + site.instagram;
@@ -209,7 +213,7 @@
       (function ident() {
         var box = document.getElementById('ident');
         var nome = document.createElement('strong');
-        nome.textContent = site.brand || 'Achei Moda';
+        nome.textContent = site.brand || 'Acheei Ofertas';
         box.appendChild(nome);
         if (site.ownerName) {
           box.appendChild(document.createElement('br'));

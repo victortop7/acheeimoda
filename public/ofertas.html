@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ofertas do dia | Acheei Ofertas</title>
+  <meta name="description" content="Achados da Shopee em moda, casa, pet, eletrônicos e impressão 3D, escolhidos por nota e vendas.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/config.js"></script>
+  <script>
+    // Pixel do Meta só carrega se houver ID em config.js
+    (function () {
+      var id = window.SITE && window.SITE.metaPixelId;
+      if (!id) return;
+      !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', id);
+      fbq('track', 'PageView');
+    })();
+  </script>
+  <style>
+    .of-topo { text-align: center; padding: 28px 0 6px; }
+    .of-topo h1 { font-size: clamp(24px, 6vw, 36px); margin-bottom: 8px; }
+    .of-topo p { margin: 0; color: var(--muted); }
+    .cats { display: flex; gap: 8px; overflow-x: auto; padding: 14px 16px; position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--line); z-index: 2; }
+    .cats button { flex: 0 0 auto; padding: 10px 16px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font: 700 15px var(--font); color: var(--ink); cursor: pointer; }
+    .cats button[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #fff; }
+    @media (min-width: 760px) { .cats { justify-content: center; } }
+    .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; max-width: 1040px; margin: 0 auto; padding: 18px 16px; }
+    .item { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; color: inherit; text-decoration: none; }
+    .item img { width: 100%; aspect-ratio: 1; object-fit: cover; background: #fff; }
+    .item div { display: flex; flex-direction: column; flex: 1; gap: 4px; padding: 10px; font-size: 14px; line-height: 1.35; }
+    .item .nome { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .item s { color: var(--muted); font-size: 13px; }
+    .item strong { font-size: 18px; color: var(--green); }
+    .item small { color: var(--muted); }
+    .item .ver { margin-top: auto; padding: 9px; border-radius: 8px; background: var(--orange); color: #fff; font-weight: 700; text-align: center; }
+    .estado { text-align: center; color: var(--muted); padding: 30px 16px; }
+    .chamada { text-align: center; padding: 10px 16px 36px; }
+  </style>
+</head>
+<body>
+  <header class="topo">
+    <div class="wrap">
+      <a class="marca" href="/"><img src="/img/icone.png" alt="" width="44" height="44"><span data-brand>Acheei Ofertas</span></a>
+      <a class="insta" href="#" data-insta hidden>Instagram</a>
+    </div>
+    <nav class="abas" aria-label="Seções">
+      <a href="/">Grupo no WhatsApp</a>
+      <a href="/ofertas" aria-current="page">Ver ofertas</a>
+    </nav>
+  </header>
+  <main>
+    <div class="of-topo wrap">
+      <h1>Ofertas de hoje</h1>
+      <p>Escolha uma categoria. A seleção muda ao longo do dia.</p>
+    </div>
+    <div class="cats" id="cats">
+      <button type="button" data-cat="moda-feminina" aria-pressed="false">Moda feminina</button>
+      <button type="button" data-cat="moda-masculina" aria-pressed="false">Moda masculina</button>
+      <button type="button" data-cat="casa" aria-pressed="false">Casa</button>
+      <button type="button" data-cat="pet" aria-pressed="false">Pet</button>
+      <button type="button" data-cat="eletronicos" aria-pressed="false">Eletrônicos</button>
+      <button type="button" data-cat="impressao-3d" aria-pressed="false">Impressão 3D</button>
+    </div>
+    <p class="estado" id="estado" role="status">Carregando ofertas...</p>
+    <div class="grade" id="grade"></div>
+    <div class="chamada">
+      <a class="btn btn-grande" id="entrar" href="/obrigado">Entrar no grupo agora</a>
+    </div>
+  </main>
+  <div class="aviso-legal">
+    <p>#Publi: os links são de afiliado e podemos receber uma comissão por compras feitas por eles, sem custo extra para você. Preço e estoque mudam na loja, confira antes de comprar.</p>
+  </div>
+  <footer class="rodape">
+    <div class="wrap">
+      <div class="rodape-3">
+        <a href="/termos">Termos de Uso</a>
+        <div class="ident"><strong>Acheei Ofertas</strong></div>
+        <a href="/privacidade">Política de Privacidade</a>
+      </div>
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var grade = document.getElementById('grade');
+      var estado = document.getElementById('estado');
+      var botoes = Array.prototype.slice.call(document.querySelectorAll('#cats button'));
+      var atual = '';
+      document.getElementById('entrar').href = '/obrigado' + window.location.search;
+
+      function el(tag, classe, texto) {
+        var e = document.createElement(tag);
+        if (classe) e.className = classe;
+        if (texto) e.textContent = texto;
+        return e;
+      }
+      function cartao(p) {
+        var a = el('a', 'item');
+        a.href = p.link; a.target = '_blank'; a.rel = 'sponsored noopener noreferrer';
+        var img = el('img'); img.src = p.imagem; img.alt = p.nome; img.loading = 'lazy';
+        var c = el('div');
+        c.appendChild(el('span', 'nome', p.nome));
+        if (p.de) c.appendChild(el('s', '', 'De ' + p.de));
+        c.appendChild(el('strong', '', (p.rotulo === 'A PARTIR DE' ? 'A partir de ' : '') + p.valor));
+        c.appendChild(el('small', '', 'Nota ' + p.nota + ' · ' + p.vendas + ' vendidos'));
+        c.appendChild(el('span', 'ver', 'Ver na Shopee'));
+        a.appendChild(img); a.appendChild(c);
+        return a;
+      }
+      function abrir(cat) {
+        atual = cat;
+        botoes.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.cat === cat)); });
+        grade.textContent = '';
+        estado.hidden = false;
+        estado.textContent = 'Carregando ofertas...';
+        fetch('/api/ofertas?cat=' + cat)
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (atual !== cat) return;
+            if (!d.itens || !d.itens.length) { estado.textContent = 'Não conseguimos carregar agora. Toque na categoria de novo em instantes.'; return; }
+            estado.hidden = true;
+            d.itens.forEach(function (p) { grade.appendChild(cartao(p)); });
+          })
+          .catch(function () { if (atual === cat) estado.textContent = 'Sem conexão. Toque na categoria para tentar de novo.'; });
+        history.replaceState(null, '', window.location.pathname + window.location.search + '#' + cat);
+      }
+      botoes.forEach(function (b) { b.addEventListener('click', function () { abrir(b.dataset.cat); }); });
+      var inicial = window.location.hash.slice(1);
+      abrir(botoes.some(function (b) { return b.dataset.cat === inicial; }) ? inicial : 'moda-feminina');
+    })();
+  </script>
+</body>
+</html>

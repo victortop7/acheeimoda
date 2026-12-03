@@ -1,6 +1,6 @@
 // Único lugar para trocar nome da marca, contato, vídeo e IDs. Nada aqui é segredo.
 window.SITE = {
-  brand: 'Achei Moda',         // nome da marca
+  brand: 'Acheei Ofertas',         // nome da marca
   instagram: 'acheeimoda',     // sem @. Vazio = não mostra
   metaPixelId: '1681524800021495',             // ID do pixel do Meta. Vazio = não carrega o pixel
   ownerName: '',               // nome de quem responde pelo grupo (pessoa física), aparece nos Termos, na Privacidade e no rodapé
