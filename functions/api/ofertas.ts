@@ -62,6 +62,9 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     });
   if (!cat) return resposta([], 400);
 
+  // O estoque guardado no banco e um atalho: se o banco falhar, a pagina busca direto na Shopee
+  let produtos: ProdutoShopee[] = [];
+  let fresco = false;
   try {
     await env.DB.prepare(
       `CREATE TABLE IF NOT EXISTS vitrine_cat (cat TEXT PRIMARY KEY, json TEXT NOT NULL, atualizado_em TEXT NOT NULL)`
@@ -71,24 +74,31 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     )
       .bind(slug)
       .first<{ json: string; fresco: number }>();
-    let produtos: ProdutoShopee[] = salvo ? (JSON.parse(salvo.json) as ProdutoShopee[]) : [];
+    if (salvo) {
+      produtos = JSON.parse(salvo.json) as ProdutoShopee[];
+      fresco = !!salvo.fresco;
+    }
+  } catch {
+    // sem cache
+  }
 
-    if (!salvo || !salvo.fresco) {
-      const novos = await buscar(env, cat);
-      // So troca o estoque se a busca veio completa; senao mantem o anterior
-      if (novos.length >= 15 || novos.length > produtos.length) {
-        produtos = novos;
+  if (!fresco) {
+    const novos = await buscar(env, cat);
+    // So troca o estoque se a busca veio completa; senao mantem o anterior
+    if (novos.length >= 15 || novos.length > produtos.length) {
+      produtos = novos;
+      try {
         await env.DB.prepare(
           `INSERT INTO vitrine_cat (cat, json, atualizado_em) VALUES (?, ?, datetime('now'))
            ON CONFLICT(cat) DO UPDATE SET json = excluded.json, atualizado_em = excluded.atualizado_em`
         )
           .bind(slug, JSON.stringify(produtos))
           .run();
+      } catch {
+        // sem cache
       }
     }
-
-    return resposta(embaralha(produtos).slice(0, POR_RESPOSTA).map(itemVitrine));
-  } catch {
-    return resposta([]);
   }
+
+  return resposta(embaralha(produtos).slice(0, POR_RESPOSTA).map(itemVitrine));
 };
