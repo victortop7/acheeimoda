@@ -20,7 +20,7 @@ async function buscar(env: Env, cat: Categoria): Promise<ProdutoShopee[]> {
   const vistos = new Set<number>();
   const nomes = new Set<string>();
   const bons: ProdutoShopee[] = [];
-  const primeira = 1 + Math.floor(Math.random() * 3); // muda o ponto de partida para renovar os produtos
+  const primeira = 1 + Math.floor(Math.random() * 8); // muda o ponto de partida para renovar os produtos
   for (const pagina of [primeira, primeira + 1]) {
     for (const busca of cat.buscas) {
       try {

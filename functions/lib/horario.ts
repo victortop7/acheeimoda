@@ -4,11 +4,9 @@ const FUSO = 'America/Sao_Paulo';
 
 export const JANELA_INICIO = 9 * 60; // 09:00
 export const JANELA_FIM = 21 * 60; // 21:00
-// Ritmo do dia: ate FIM_RITMO_ALTO (sabado da Black Friday, inclusive) o ritmo alto; depois, metade.
-// A quantidade exata e sorteada dentro da faixa, e "teto" e a trava do dia (inclui testes manuais).
-export const FIM_RITMO_ALTO = '2026-11-28';
-export function ritmoDoDia(dia: string): { minimo: number; maximo: number; teto: number } {
-  return dia <= FIM_RITMO_ALTO ? { minimo: 44, maximo: 50, teto: 50 } : { minimo: 22, maximo: 25, teto: 30 };
+// Ritmo do dia: a quantidade exata e sorteada dentro da faixa; "teto" e a trava (inclui testes manuais)
+export function ritmoDoDia(_dia: string): { minimo: number; maximo: number; teto: number } {
+  return { minimo: 35, maximo: 38, teto: 45 };
 }
 export const INTERVALO_MINIMO = 8; // minutos entre dois posts
 
